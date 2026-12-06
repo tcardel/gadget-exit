@@ -1,0 +1,33 @@
+{
+  "app": "__APP__",
+  "neonProject": "__NEON_PROJECT__",
+  "shopifyAppDir": "__SHOPIFY_APP_DIR__",
+  "scopes": "__SCOPES__",
+  "imports": [
+    { "model": "shopifyShop", "script": "scripts/import-shops.mjs", "credentials": true }
+  ],
+  "envs": {
+    "dev": {
+      "wranglerEnv": null,
+      "worker": "https://__APP__-dev.__CF_SUBDOMAIN__.workers.dev",
+      "neonBranch": "dev",
+      "queues": ["__APP__-webhooks-dev", "__APP__-webhooks-dev-dlq"],
+      "shopifyApiKey": "__DEV_CLIENT_ID__",
+      "newToml": "shopify/shopify.app.dev-cf.toml",
+      "newConfigName": "dev-cf",
+      "oldConfigName": "__OLD_DEV_CONFIG__",
+      "gadgetApi": "https://__GADGET_SLUG__--development.gadget.app"
+    },
+    "production": {
+      "wranglerEnv": "production",
+      "worker": "https://__APP__-prod.__CF_SUBDOMAIN__.workers.dev",
+      "neonBranch": "main",
+      "queues": ["__APP__-webhooks-prod", "__APP__-webhooks-prod-dlq"],
+      "shopifyApiKey": "__PROD_CLIENT_ID__",
+      "newToml": "shopify/shopify.app.production-cf.toml",
+      "newConfigName": "production-cf",
+      "oldConfigName": "__OLD_PROD_CONFIG__",
+      "gadgetApi": "https://__GADGET_SLUG__.gadget.app"
+    }
+  }
+}

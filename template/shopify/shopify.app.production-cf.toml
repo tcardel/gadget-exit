@@ -1,0 +1,48 @@
+# Deployed by `npm run migrate -- <env>` at cutover (copied into shopifyAppDir).
+# Keep any [[extensions]]-related settings from your Gadget TOML; compare with
+# `shopify app config pull` output before cutover.
+client_id = "__PROD_CLIENT_ID__"
+name = "__APP_NAME__"
+application_url = "https://__APP__-prod.__CF_SUBDOMAIN__.workers.dev"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = false
+include_config_on_deploy = true
+
+[access_scopes]
+scopes = "__SCOPES__"
+use_legacy_install_flow = false
+
+[auth]
+redirect_urls = ["https://__APP__-prod.__CF_SUBDOMAIN__.workers.dev/"]
+
+[webhooks]
+api_version = "2026-04"
+
+  [[webhooks.subscriptions]]
+  topics = ["app/uninstalled"]
+  uri = "https://__APP__-prod.__CF_SUBDOMAIN__.workers.dev/webhooks"
+
+  [[webhooks.subscriptions]]
+  topics = ["shop/update"]
+  uri = "https://__APP__-prod.__CF_SUBDOMAIN__.workers.dev/webhooks"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "https://__APP__-prod.__CF_SUBDOMAIN__.workers.dev/webhooks"
+
+# Delete this block if the app has no app proxy.
+[app_proxy]
+url = "https://__APP__-prod.__CF_SUBDOMAIN__.workers.dev/proxy"
+subpath = "__PROXY_SUBPATH__"
+prefix = "a"
+
+# Required from 2026-12-08 for apps with proxy/theme extension/script tags/write_themes.
+# List external origins your storefront code loads or navigates to (not the proxy).
+[network_access]
+allowed_sources = []
+allowed_navigation_hosts = []
+
+[pos]
+embedded = false

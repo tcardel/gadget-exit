@@ -1,0 +1,52 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Top level = DEV app (client __DEV_CLIENT_ID__). `npm run deploy`
+  "name": "__APP__-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // migrate.mjs creates these queues.
+  "queues": {
+    "producers": [{ "binding": "SHOPIFY_WEBHOOK_QUEUE", "queue": "__APP__-webhooks-dev" }],
+    "consumers": [
+      { "queue": "__APP__-webhooks-dev", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 8,
+        "dead_letter_queue": "__APP__-webhooks-dev-dlq" }
+    ]
+  },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  // "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<id>" }],
+
+  "assets": {
+    "directory": "./web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ops/*", "/proxy/*", "/webhooks", "/health"]
+  },
+  "vars": {
+    "SHOPIFY_APP_HANDLE": "__DEV_APP_HANDLE__",
+    "PROXY_SUBPATH": "__PROXY_SUBPATH__-dev",
+    "APP_ENV": "development"
+  },
+
+  // `npm run deploy:prod` — secrets are set separately with --env production.
+  "env": {
+    "production": {
+      "name": "__APP__-prod",
+      "vars": {
+        "SHOPIFY_APP_HANDLE": "__PROD_APP_HANDLE__",
+        "PROXY_SUBPATH": "__PROXY_SUBPATH__",
+        "APP_ENV": "production"
+      },
+      "queues": {
+        "producers": [{ "binding": "SHOPIFY_WEBHOOK_QUEUE", "queue": "__APP__-webhooks-prod" }],
+        "consumers": [
+          { "queue": "__APP__-webhooks-prod", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 8,
+            "dead_letter_queue": "__APP__-webhooks-prod-dlq" }
+        ]
+      },
+      "triggers": { "crons": ["*/15 * * * *"] }
+    }
+  }
+}

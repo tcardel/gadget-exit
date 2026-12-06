@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.migrate/
+.dev.vars
+.DS_Store

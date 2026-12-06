@@ -1,0 +1,37 @@
+{
+  "name": "__APP__-cf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "init": "node scripts/init.mjs",
+    "dev": "sh scripts/dev.sh",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "build:web": "npm --prefix web run build -- --mode development",
+    "build:web:prod": "npm --prefix web run build -- --mode production",
+    "deploy": "npm run build:web && wrangler deploy",
+    "deploy:prod": "npm run build:web:prod && wrangler deploy --env production",
+    "import:shops": "node scripts/import-shops.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "test": "vitest run",
+    "check-export": "node scripts/gadget-export.mjs"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.14",
+    "postgres": "^4.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261109.1",
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-socket": "^0.3.1",
+    "@shopify/cli": "^5.2.1",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.158.0"
+  }
+}

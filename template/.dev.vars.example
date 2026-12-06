@@ -1,0 +1,6 @@
+# Local `npm run dev` secrets (copy to .dev.vars — never commit it).
+DATABASE_URL=postgres://...neon.tech/neondb?sslmode=require
+SHOPIFY_API_KEY=__DEV_CLIENT_ID__
+SHOPIFY_API_SECRET=
+BILLING_EXEMPT_STORE_DOMAINS=
+OPS_TOKEN=
