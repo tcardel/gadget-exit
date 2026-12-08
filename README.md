@@ -27,6 +27,9 @@ gadget-exit/
 - Node 22+
 - A Cloudflare account (`npx wrangler login`)
 - A Neon project (`neon auth`)
+- **In several Cloudflare accounts or Neon orgs?** Decide which one owns the app before you
+  start, and tell your agent. `npx wrangler whoami` and `neon orgs list` show what you have access
+  to. Set `"account_id"` in `cf/wrangler.jsonc` so deploys can't go to the wrong account.
 - Shopify Partner access to the app (the template pins `@shopify/cli`)
 - A **dev copy of the app** in Shopify. Every step runs there first.
 - A Gadget API key with the **system-admin** role, one per Gadget environment

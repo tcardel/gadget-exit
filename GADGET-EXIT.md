@@ -12,6 +12,14 @@ is already automated by `scripts/migrate.mjs`, and the human runs it.
 
 ## 0. Ground rules
 
+- **Confirm the accounts/orgs before creating anything.** The human may belong to several
+  Cloudflare accounts, Neon orgs and Shopify orgs (personal + company + clients). Check
+  `npx wrangler whoami` (lists every account), `neon orgs list` / `neon me`, and
+  `shopify app info`, then **ask the human which one the app belongs to**. Never assume the
+  default. Then pin it: `"account_id"` in `wrangler.jsonc` (top level; it's not a secret),
+  `--org-id` on Neon commands that create things, and the Neon project id in
+  `migrate.config.json`.
+
 - **Never deploy a TOML, run `shopify app deploy`, or run `npm run migrate` without `--dry-run`.**
   Those move live merchant traffic. The human does them.
 - Work in a new folder `cf/` inside the app repo, on a branch. Commit the current Gadget state
@@ -226,3 +234,7 @@ npm run migrate -- production                        # after dev is boring
   for whoever runs it.
 - **Shopify CLI ignores the working directory under `npm run`.** It reads npm's `INIT_CWD`. Always
   pass `--path <app dir>`.
+- **Multiple Cloudflare accounts / Neon orgs.** Without `account_id` in `wrangler.jsonc`, wrangler
+  either prompts or picks the account it last used, so workers, queues and secrets can land in
+  the wrong account (e.g. a personal one) and `wrangler tail` then can't find the worker. Neon
+  creates projects in the default org unless given `--org-id`. Decide both with the human first.

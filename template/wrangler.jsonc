@@ -2,6 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Top level = DEV app (client __DEV_CLIENT_ID__). `npm run deploy`
   "name": "__APP__-dev",
+  // Pin the Cloudflare account (`npx wrangler whoami` lists yours) so nothing lands in the
+  // wrong one when you belong to several. Not a secret.
+  // "account_id": "<cloudflare account id>",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
