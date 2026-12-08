@@ -246,6 +246,10 @@ function printShops(result) {
   const ok = result.total - result.failed;
   console.log(`  ${ok}/${result.total - inactive} active shops OK${inactive ? c.d(` (+${inactive} inactive stores skipped)`) : ""}`);
   result.realFailures = result.failed - inactive;
+  if (result.shops.filter((s) => /Token refresh failed.*: 40[01]/.test(s.error ?? "")).length > 1) {
+    console.log(c.r("  ⚠ Several refresh chains are rejected: something else (usually Gadget's scheduled sync) is"));
+    console.log(c.r("    still refreshing these tokens. Disable Gadget's schedulers, then `redo fresh-import`."));
+  }
   if (result.shops.some((s) => /IP restrictions/.test(s.error ?? ""))) {
     console.log(c.r("  ⚠ Shopify is blocking the worker's IP: the app has an IP allowlist in the Dev Dashboard."));
     console.log(c.r("    Add Cloudflare (AS13335 + AS132892) or turn the restriction off, then re-run this step."));
@@ -372,6 +376,13 @@ const steps = [
       console.log(c.y(`  access by IP, Cloudflare (AS13335 + AS132892) MUST be allowed, or every Shopify call`));
       console.log(c.y(`  from the worker fails with 403 right after cutover.`));
       if (!(await confirm("  Is the IP allowlist off, or does it include Cloudflare?"))) throw new Error("fix the IP allowlist first");
+      console.log(c.y(`\n  Gadget ${envName} must make NO Shopify API calls after cutover. Every call refreshes a`));
+      console.log(c.y(`  token and rotates it, which kills the copy the worker imports. The usual culprit is a`));
+      console.log(c.y(`  scheduled action (e.g. scheduledShopifySync / globalShopifySync, "every: day"), but also`));
+      console.log(c.y(`  check any background/scheduled action that touches connections.shopify. Remove those`));
+      console.log(c.y(`  scheduler triggers and deploy that to Gadget ${envName} BEFORE cutting over.`));
+      console.log(c.y(`  Keep the Gadget env itself (data, rollback) for 2 weeks; just stop it calling Shopify.`));
+      if (!(await confirm(`  Are all Gadget ${envName} schedulers / background Shopify calls disabled and deployed?`))) throw new Error("disable Gadget's scheduled Shopify calls first");
       if (!DRY) {
         const typed = await ask(`  Type "${envName}" to cut over: `);
         if (typed.trim() !== envName) throw new Error("cancelled");
@@ -392,7 +403,7 @@ const steps = [
         console.log(c.r("  The worker has likely rotated refresh tokens since; re-importing an export from BEFORE that breaks them."));
         if (!(await confirm("  Only continue if this export is newer than the worker's last use. Continue?"))) throw new Error("cancelled");
       }
-      console.log("  Gadget no longer gets traffic, so its refresh tokens are now stable.");
+      console.log("  Gadget gets no traffic and (if its schedulers are off) makes no Shopify calls, so its tokens are now stable.");
       const files = await exportFromGadget();
       await runImports(files, { overwrite: true });
       state.credentialsImportedAt = new Date().toISOString();

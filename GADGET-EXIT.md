@@ -42,7 +42,8 @@ Gadget apps accumulate dead code. Before porting anything, find what is used:
 
 - Frontend: the routes in `web/App.jsx`. Follow each page's imports and list every `api.*`,
   `useFindMany`, `useFindFirst`, `useAction` and `useGlobalAction` call.
-- Backend:
+- Backend (also list every Gadget `scheduler` trigger: each one must be ported to a cron AND
+  switched off in Gadget before cutover, see Known traps):
   - `api/routes/*`: storefront, app proxy and public endpoints.
   - Actions and model actions reachable from those, from webhooks, or from schedulers
     (`options.triggers` with `scheduler` / `shopify`).
@@ -191,6 +192,9 @@ Report:
 - What was dropped and why.
 - Anything you couldn't verify.
 
+Remind the human, **before** the production cutover: remove all `scheduler` triggers from the
+Gadget app and deploy it to Gadget production, or Gadget keeps rotating every shop's token.
+
 The human then runs:
 
 ```sh
@@ -202,6 +206,15 @@ npm run migrate -- production                        # after dev is boring
 ```
 
 ## Known traps (each one cost real debugging)
+
+- **Gadget keeps refreshing tokens after cutover if anything in it still calls Shopify.** Moving
+  traffic isn't enough: a scheduled action (typically `scheduledShopifySync` → `globalShopifySync`,
+  `every: "day"`) runs in Gadget prod and refreshes every shop's token, which rotates the chain
+  and kills the copy the worker imported. Symptom: a day after cutover almost every shop fails
+  with `Token refresh failed …: 401`. **Before cutover, remove every `scheduler` trigger (and any
+  other background code using `connections.shopify`) and deploy that to the Gadget env.** Keep
+  the env itself for rollback. Recovery if it already happened: disable the schedulers, deploy,
+  then `npm run migrate -- <env> redo fresh-import` (Gadget holds the newest tokens) and `redo verify`.
 
 - **IP allowlist (Dev Dashboard → app → Settings).** If the app restricts Admin API access by IP
   (typically to Gadget's addresses), every Shopify call from the worker gets a 403 "IP restrictions"
