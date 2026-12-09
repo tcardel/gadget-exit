@@ -248,7 +248,7 @@ function printShops(result) {
   result.realFailures = result.failed - inactive;
   if (result.shops.filter((s) => /Token refresh failed.*: 40[01]/.test(s.error ?? "")).length > 1) {
     console.log(c.r("  ⚠ Several refresh chains are rejected: something else (usually Gadget's scheduled sync) is"));
-    console.log(c.r("    still refreshing these tokens. Disable Gadget's schedulers, then `redo fresh-import`."));
+    console.log(c.r("    still refreshing these tokens. Disable Gadget's schedulers, DEPLOY to that env (editor edits only hit development), then `redo fresh-import`."));
   }
   if (result.shops.some((s) => /IP restrictions/.test(s.error ?? ""))) {
     console.log(c.r("  ⚠ Shopify is blocking the worker's IP: the app has an IP allowlist in the Dev Dashboard."));
@@ -381,6 +381,8 @@ const steps = [
       console.log(c.y(`  scheduled action (e.g. scheduledShopifySync / globalShopifySync, "every: day"), but also`));
       console.log(c.y(`  check any background/scheduled action that touches connections.shopify. Remove those`));
       console.log(c.y(`  scheduler triggers and deploy that to Gadget ${envName} BEFORE cutting over.`));
+      console.log(c.y(`  Editing in the Gadget editor only changes the DEVELOPMENT env: for production you must`));
+      console.log(c.y(`  also click Deploy (or \`ggt deploy\`), then check the action in the production env.`));
       console.log(c.y(`  Keep the Gadget env itself (data, rollback) for 2 weeks; just stop it calling Shopify.`));
       if (!(await confirm(`  Are all Gadget ${envName} schedulers / background Shopify calls disabled and deployed?`))) throw new Error("disable Gadget's scheduled Shopify calls first");
       if (!DRY) {

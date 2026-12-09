@@ -95,7 +95,8 @@ Settings), allow Cloudflare (AS13335, AS132892). Otherwise every shop fails with
 cutover.
 
 **Before cutover, stop Gadget calling Shopify.** Remove every `scheduler` trigger from the Gadget
-app (e.g. a daily `scheduledShopifySync`) and deploy that to the Gadget env you're cutting over.
+app (e.g. a daily `scheduledShopifySync`) and deploy that to the Gadget env you're cutting over. Edits in the Gadget editor only change
+the development env: for production you also have to click **Deploy**.
 Otherwise Gadget keeps refreshing each shop's token, which kills the copy the worker imported,
 and a day later almost every shop fails with `401`. Moving traffic alone isn't enough. The tool
 asks you to confirm this.

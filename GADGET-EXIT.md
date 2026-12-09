@@ -213,7 +213,9 @@ npm run migrate -- production                        # after dev is boring
   and kills the copy the worker imported. Symptom: a day after cutover almost every shop fails
   with `Token refresh failed …: 401`. **Before cutover, remove every `scheduler` trigger (and any
   other background code using `connections.shopify`) and deploy that to the Gadget env.** Keep
-  the env itself for rollback. Recovery if it already happened: disable the schedulers, deploy,
+  the env itself for rollback. **Editing in the Gadget editor only changes the development env;
+  production keeps running the old schedule until you Deploy (or `ggt deploy`).** Confirm in the
+  production env that the action no longer has a schedule. Recovery if it already happened: disable the schedulers, deploy,
   then `npm run migrate -- <env> redo fresh-import` (Gadget holds the newest tokens) and `redo verify`.
 
 - **IP allowlist (Dev Dashboard → app → Settings).** If the app restricts Admin API access by IP
