@@ -192,8 +192,8 @@ Report:
 - What was dropped and why.
 - Anything you couldn't verify.
 
-Remind the human, **before** the production cutover: remove all `scheduler` triggers from the
-Gadget app and deploy it to Gadget production, or Gadget keeps rotating every shop's token.
+Remind the human: right after the TOML cutover and before the fresh import, remove the Shopify
+connection in that Gadget env, or Gadget keeps rotating every shop's token in the background.
 
 The human then runs:
 
@@ -207,17 +207,20 @@ npm run migrate -- production                        # after dev is boring
 
 ## Known traps (each one cost real debugging)
 
-- **Gadget keeps refreshing tokens after cutover if anything in it still calls Shopify.** Moving
-  traffic isn't enough: a scheduled action (typically `scheduledShopifySync` → `globalShopifySync`,
-  `every: "day"`) runs in Gadget prod and refreshes every shop's token, which rotates the chain
-  and kills the copy the worker imported. Symptom: a day after cutover almost every shop fails
-  with `Token refresh failed …: 401`. **Before cutover, remove every `scheduler` trigger (and any
-  other background code using `connections.shopify`) and deploy that to the Gadget env.** Keep
-  the env itself for rollback. **Editing in the Gadget editor only changes the development env;
-  production keeps running the old schedule until you Deploy (or `ggt deploy`).** Confirm in the
-  production env that the action no longer has a schedule. Recovery if it already happened: disable the schedulers, deploy,
-  then `npm run migrate -- <env> redo fresh-import` (Gadget holds the newest tokens) and `redo verify`.
-
+- **Gadget keeps refreshing tokens after cutover, even with no traffic and no schedules.** Gadget
+  refreshes expiring Shopify tokens on its own in the background (observed: one batch refreshing
+  every shop within seconds, ~12h after the import, with all app schedulers removed). Each refresh
+  rotates the chain and kills the copy the worker imported. Symptom: hours to a day after cutover,
+  almost every shop fails with `Token refresh failed …: 401`.
+  **Fix: after the TOML cutover and BEFORE the fresh import, remove the Shopify connection in that
+  Gadget env** (editor → switch env → Settings → Plugins → Shopify → the app → "Remove app"). That
+  only removes Gadget's side; merchants keep the app. Removing it unregisters Gadget's webhooks
+  (one last token use), so export after it. The tool asks for this in `fresh-import`.
+  Also remove `scheduler` triggers (port them to crons) and deploy; editor edits only reach the
+  development env until you Deploy. Recovery if shops already broke: remove the connection, then
+  `npm run migrate -- <env> redo fresh-import` and `redo verify` (Gadget's DB holds the newest
+  tokens), and verify again the next day. Rollback to Gadget afterwards means re-adding the
+  connection; merchants re-auth when they open the app.
 - **IP allowlist (Dev Dashboard → app → Settings).** If the app restricts Admin API access by IP
   (typically to Gadget's addresses), every Shopify call from the worker gets a 403 "IP restrictions"
   error after cutover. Allow Cloudflare (AS13335 + AS132892) or turn it off BEFORE the cutover. The

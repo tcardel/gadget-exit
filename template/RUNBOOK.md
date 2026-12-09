@@ -104,28 +104,31 @@ Prod is the same with `-prod` queue names, `npm run deploy:prod`, and `--env pro
    cp ../cf/shopify/shopify.app.<env>-cf.toml . && shopify app deploy --config <env>-cf
    ```
    From this moment the admin, the proxy and the TOML webhooks go to the worker.
-2. **Export from Gadget's API again, right now.** Gadget no longer gets admin or proxy traffic,
+2. **Remove the Shopify connection in this Gadget env** (editor → switch env → Settings → Plugins →
+   Shopify → the app → Remove app). Gadget refreshes tokens in the background on its own; until
+   its connection is gone it will rotate the worker's copies. Merchants keep the app.
+3. **Export from Gadget's API again, right now.** Gadget no longer gets admin or proxy traffic,
    so it stops using (and rotating) the refresh tokens.
-3. **Import with fresh credentials**:
+4. **Import with fresh credentials**:
    (The tool does this step: export → `import-shops --overwrite-credentials` → delta of app models.)
    Never pass `--overwrite-credentials` again after this: the worker rotates tokens from here on.
-4. **Verify every shop:**
+5. **Verify every shop** (and again the next day):
    ```sh
    curl -H "Authorization: Bearer $OPS_TOKEN" https://<worker>/ops/shops | jq
    ```
    Expect `failed: 0`, a `plan` on each shop that pays, and `gadgetWebhooks` listing the leftover
    Gadget subscriptions.
-5. **Remove the Gadget webhooks**, dry run first:
+6. **Remove the Gadget webhooks**, dry run first:
    ```sh
    curl -X POST -H "Authorization: Bearer $OPS_TOKEN" https://<worker>/ops/cleanup-webhooks -d '{}'
    curl -X POST -H "Authorization: Bearer $OPS_TOKEN" https://<worker>/ops/cleanup-webhooks -d '{"dryRun":false}'
    ```
    Re-run `/ops/shops` and check that `gadgetWebhooks` is empty everywhere.
-6. **Smoke test** (the tool asks the questions from `smokeTests` in `migrate.config.json`):
+7. **Smoke test** (the tool asks the questions from `smokeTests` in `migrate.config.json`):
    - Open the app on 1–2 stores and use its main screens, plans/paywall included.
    - Trigger the app's storefront / webhook features for real.
    - `npx wrangler tail` (prod: `npx wrangler tail --env production`) shows no errors.
-7. **Any shop red in `/ops/shops`**: it self-heals when the merchant opens the app. If it's a
+8. **Any shop red in `/ops/shops`**: it self-heals when the merchant opens the app. If it's a
    paying merchant, email them to open the app. Closed/frozen stores show as `–` and can be ignored.
 
 ## 3. Rollback

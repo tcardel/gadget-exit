@@ -94,12 +94,14 @@ The tool stops when it needs you:
 Settings), allow Cloudflare (AS13335, AS132892). Otherwise every shop fails with 403 after the
 cutover.
 
-**Before cutover, stop Gadget calling Shopify.** Remove every `scheduler` trigger from the Gadget
-app (e.g. a daily `scheduledShopifySync`) and deploy that to the Gadget env you're cutting over. Edits in the Gadget editor only change
-the development env: for production you also have to click **Deploy**.
-Otherwise Gadget keeps refreshing each shop's token, which kills the copy the worker imported,
-and a day later almost every shop fails with `401`. Moving traffic alone isn't enough. The tool
-asks you to confirm this.
+**Cut Gadget off from Shopify during the cutover.** Gadget refreshes Shopify tokens on its own in
+the background, even with no traffic and no scheduled actions, and every refresh kills the copy
+the worker imported (a day later almost every shop fails with `401`). So right after the new TOML
+is deployed and before the fresh import, go to the Gadget editor, switch to that environment, and
+open Settings → Plugins → Shopify → your app → **Remove app**. That only removes Gadget's
+connection; merchants keep the app. The tool asks you to confirm this. Also port any Gadget
+scheduled actions to crons (and remove them from Gadget, then **Deploy**: editor edits only change
+the development env).
 
 **After cutover:** leave the Gadget env untouched for 2 weeks so you can roll back.
 

@@ -248,7 +248,7 @@ function printShops(result) {
   result.realFailures = result.failed - inactive;
   if (result.shops.filter((s) => /Token refresh failed.*: 40[01]/.test(s.error ?? "")).length > 1) {
     console.log(c.r("  ⚠ Several refresh chains are rejected: something else (usually Gadget's scheduled sync) is"));
-    console.log(c.r("    still refreshing these tokens. Disable Gadget's schedulers, DEPLOY to that env (editor edits only hit development), then `redo fresh-import`."));
+    console.log(c.r("    still refreshing these tokens. Disable Gadget's schedulers, DEPLOY to that env (editor edits only hit development), or better remove Gadget's Shopify connection in that env, then `redo fresh-import`."));
   }
   if (result.shops.some((s) => /IP restrictions/.test(s.error ?? ""))) {
     console.log(c.r("  ⚠ Shopify is blocking the worker's IP: the app has an IP allowlist in the Dev Dashboard."));
@@ -405,7 +405,13 @@ const steps = [
         console.log(c.r("  The worker has likely rotated refresh tokens since; re-importing an export from BEFORE that breaks them."));
         if (!(await confirm("  Only continue if this export is newer than the worker's last use. Continue?"))) throw new Error("cancelled");
       }
-      console.log("  Gadget gets no traffic and (if its schedulers are off) makes no Shopify calls, so its tokens are now stable.");
+      console.log(c.y(`  Gadget refreshes Shopify tokens on its own in the background (a batch every so often,`));
+      console.log(c.y(`  independent of your app code). Every refresh rotates the chain and kills the worker's copy.`));
+      console.log(c.y(`  So BEFORE this export, cut Gadget ${envName} off from Shopify for good:`));
+      console.log(c.y(`    Gadget editor → switch to the ${envName} env → Settings → Plugins → Shopify →`));
+      console.log(c.y(`    this app → "Remove app" (only removes Gadget's connection; merchants keep the app).`));
+      console.log(c.y(`  Removing it unregisters Gadget's webhooks (one last token use), which is why the export runs after.`));
+      if (!(await confirm(`  Is the Shopify connection removed in Gadget ${envName}?`))) throw new Error("remove the Gadget Shopify connection first");
       const files = await exportFromGadget();
       await runImports(files, { overwrite: true });
       state.credentialsImportedAt = new Date().toISOString();
