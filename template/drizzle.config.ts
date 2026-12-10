@@ -1,5 +1,5 @@
 import { defineConfig } from "drizzle-kit";
-// @ts-expect-error -- drizzle-kit runs in Node; worker tsconfig has no node types
+// @ts-ignore -- drizzle-kit (ts-expect-error fails once an app adds @types/node) runs in Node; worker tsconfig has no node types
 import { readFileSync } from "node:fs";
 
 // Fall back to .dev.vars so `npm run db:migrate` / `db:push` work without

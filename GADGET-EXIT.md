@@ -105,7 +105,9 @@ What you get, and what to touch:
 
 `migrate.config.json`: set the app name, Neon project, envs (worker URLs, Shopify client ids,
 Gadget URLs, TOML names, queues), `scopes`, `imports`, and optionally `smokeTests`: the
-yes/no questions the human answers after cutover. Write them for this app's real features. The
+yes/no questions the human answers after cutover. List every Gadget environment variable the
+app needs under `appSecrets` (`name`, `required`, `description`); the migrate tool sets them as
+worker secrets. Write them for this app's real features. The
 defaults are generic. **`imports` lists exactly the Gadget
 models to migrate, in dependency order** (`shopifyShop` first, always with `"credentials": true`).
 
@@ -245,6 +247,10 @@ npm run migrate -- production                        # after dev is boring
   `[auth] redirect_urls`.
 - **Deploy TOMLs from the folder that holds `extensions/`.** Otherwise the deploy removes the
   extensions from the app version.
+- **Workers `fetch` sends no `User-Agent`.** Some Shopify endpoints (e.g. the App Events API on
+  `api.shopify.com`) answer an HTML 403 "Access denied" without one. Set a `User-Agent` on every
+  outbound call to Shopify outside the Admin GraphQL client, and make the test fetch stub reject
+  requests without one.
 - **In-process PGlite + `spawnSync` = deadlock.** Spawn imports asynchronously.
 - **Use the pinned Shopify CLI** (`@shopify/cli` in devDependencies, called by absolute path `cf/node_modules/.bin/shopify`; `npx` from `extensions/` falls back to the global one). Shopify
   rejects old global versions (it needed >= 3.84.1 in Dec 2026), and a pin keeps the tool working

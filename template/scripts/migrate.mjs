@@ -319,6 +319,20 @@ const steps = [
         sh("npx", ["wrangler", "secret", "put", k, ...wenv], { input: v, mutates: true });
         console.log(`  ${c.g("✓")} secret ${k}`);
       }
+      // App secrets (were Gadget environment variables): migrate.config.json "appSecrets":
+      // [{ "name": "OPENAI_API_KEY", "required": true, "description": "…" }]. Taken from the
+      // environment or asked; optional ones may be left empty (= not set).
+      for (const { name, required, description } of config.appSecrets ?? []) {
+        const v = DRY ? "(asked)" : process.env[name] || await askSecret(`  ${name}${description ? ` — ${description}` : ""}${required ? "" : " (blank = skip)"}: `);
+        if (!v) {
+          if (required) throw new Error(`${name} is required`);
+          console.log(c.d(`  skipped ${name}`));
+          continue;
+        }
+        console.log(c.d(`  setting ${name}…`));
+        sh("npx", ["wrangler", "secret", "put", name, ...wenv], { input: v, mutates: true });
+        console.log(`  ${c.g("✓")} secret ${name}`);
+      }
     },
   },
   {

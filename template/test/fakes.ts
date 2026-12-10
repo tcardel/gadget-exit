@@ -14,7 +14,7 @@ export interface FakeShop {
   accessTokens: Set<string>;
   /** Currently valid refresh token (rotates on every use). */
   refreshToken: string | null;
-  subscriptions: { name: string; status: string }[];
+  subscriptions: ({ name: string; status: string } & Record<string, any>)[];
   webhooks: { id: string; topic: string; uri: string }[];
   refreshCalls: number;
   exchangeCalls: number;
@@ -23,7 +23,10 @@ export interface FakeShop {
 let seq = 0;
 const next = (p: string) => `${p}_${++seq}`;
 
-export function fakeShopify() {
+/** App-specific Admin API responses: return a Response to handle the query, undefined to fall through. */
+export type AppGraphqlHandler = (shop: FakeShop, query: string, variables: Record<string, any>) => Response | undefined;
+
+export function fakeShopify(appHandler?: AppGraphqlHandler) {
   const shops = new Map<string, FakeShop>();
 
   function add(domain: string, init: Partial<FakeShop> = {}): FakeShop {
@@ -73,7 +76,9 @@ export function fakeShopify() {
       if (q.includes("currentAppInstallation")) {
         return json({ data: { currentAppInstallation: { activeSubscriptions: shop.subscriptions } } });
       }
-      // Add fake responses for your app's own Admin API queries here (match on operation name).
+      // App-specific Admin API queries (match on operation name): pass a handler to fakeShopify().
+      const appRes = appHandler?.(shop, q, v);
+      if (appRes) return appRes;
       if (q.includes("webhookSubscriptionDelete")) {
         shop.webhooks = shop.webhooks.filter((w) => w.id !== v.id);
         return json({ data: { webhookSubscriptionDelete: { deletedWebhookSubscriptionId: v.id, userErrors: [] } } });
