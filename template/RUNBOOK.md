@@ -83,10 +83,8 @@ Prod is the same with `-prod` queue names, `npm run deploy:prod`, and `--env pro
 
 **Pre-flight (no traffic impact, can be done days before):**
 
-- [ ] **Stop Gadget calling Shopify.** Remove every `scheduler` trigger (e.g. `scheduledShopifySync`)
-      and other background code using `connections.shopify`, and deploy that to this Gadget env (editor edits only change development; production needs **Deploy**).
-      Otherwise Gadget keeps refreshing tokens after cutover and kills the worker's copies.
-
+- [ ] Every Gadget `scheduler` action is ported to a cron in the worker. (Gadget's own copies stop
+      calling Shopify when its connection is removed in cutover step 2; no Gadget deploy needed.)
 - [ ] Worker deployed, `/health` OK, secrets set, DB migrated.
 - [ ] `cd extensions && shopify app config pull --config <env>`. Diff the scopes against
       `cf/shopify/*-cf.toml`; they must match exactly or merchants get a re-consent banner.

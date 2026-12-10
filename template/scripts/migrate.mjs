@@ -247,8 +247,8 @@ function printShops(result) {
   console.log(`  ${ok}/${result.total - inactive} active shops OK${inactive ? c.d(` (+${inactive} inactive stores skipped)`) : ""}`);
   result.realFailures = result.failed - inactive;
   if (result.shops.filter((s) => /Token refresh failed.*: 40[01]/.test(s.error ?? "")).length > 1) {
-    console.log(c.r("  ⚠ Several refresh chains are rejected: something else (usually Gadget's scheduled sync) is"));
-    console.log(c.r("    still refreshing these tokens. Disable Gadget's schedulers, DEPLOY to that env (editor edits only hit development), or better remove Gadget's Shopify connection in that env, then `redo fresh-import`."));
+    console.log(c.r("  ⚠ Several refresh chains are rejected: something else is"));
+    console.log(c.r("    still refreshing these tokens (usually Gadget, in the background). Remove the Shopify connection in that Gadget env, then `redo fresh-import`."));
   }
   if (result.shops.some((s) => /IP restrictions/.test(s.error ?? ""))) {
     console.log(c.r("  ⚠ Shopify is blocking the worker's IP: the app has an IP allowlist in the Dev Dashboard."));
@@ -376,15 +376,6 @@ const steps = [
       console.log(c.y(`  access by IP, Cloudflare (AS13335 + AS132892) MUST be allowed, or every Shopify call`));
       console.log(c.y(`  from the worker fails with 403 right after cutover.`));
       if (!(await confirm("  Is the IP allowlist off, or does it include Cloudflare?"))) throw new Error("fix the IP allowlist first");
-      console.log(c.y(`\n  Gadget ${envName} must make NO Shopify API calls after cutover. Every call refreshes a`));
-      console.log(c.y(`  token and rotates it, which kills the copy the worker imports. The usual culprit is a`));
-      console.log(c.y(`  scheduled action (e.g. scheduledShopifySync / globalShopifySync, "every: day"), but also`));
-      console.log(c.y(`  check any background/scheduled action that touches connections.shopify. Remove those`));
-      console.log(c.y(`  scheduler triggers and deploy that to Gadget ${envName} BEFORE cutting over.`));
-      console.log(c.y(`  Editing in the Gadget editor only changes the DEVELOPMENT env: for production you must`));
-      console.log(c.y(`  also click Deploy (or \`ggt deploy\`), then check the action in the production env.`));
-      console.log(c.y(`  Keep the Gadget env itself (data, rollback) for 2 weeks; just stop it calling Shopify.`));
-      if (!(await confirm(`  Are all Gadget ${envName} schedulers / background Shopify calls disabled and deployed?`))) throw new Error("disable Gadget's scheduled Shopify calls first");
       if (!DRY) {
         const typed = await ask(`  Type "${envName}" to cut over: `);
         if (typed.trim() !== envName) throw new Error("cancelled");

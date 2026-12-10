@@ -42,8 +42,7 @@ Gadget apps accumulate dead code. Before porting anything, find what is used:
 
 - Frontend: the routes in `web/App.jsx`. Follow each page's imports and list every `api.*`,
   `useFindMany`, `useFindFirst`, `useAction` and `useGlobalAction` call.
-- Backend (also list every Gadget `scheduler` trigger: each one must be ported to a cron AND
-  switched off in Gadget before cutover, see Known traps):
+- Backend (also list every Gadget `scheduler` trigger: each one must be ported to a cron):
   - `api/routes/*`: storefront, app proxy and public endpoints.
   - Actions and model actions reachable from those, from webhooks, or from schedulers
     (`options.triggers` with `scheduler` / `shopify`).
@@ -216,8 +215,8 @@ npm run migrate -- production                        # after dev is boring
   Gadget env** (editor → switch env → Settings → Plugins → Shopify → the app → "Remove app"). That
   only removes Gadget's side; merchants keep the app. Removing it unregisters Gadget's webhooks
   (one last token use), so export after it. The tool asks for this in `fresh-import`.
-  Also remove `scheduler` triggers (port them to crons) and deploy; editor edits only reach the
-  development env until you Deploy. Recovery if shops already broke: remove the connection, then
+  This also stops Gadget's scheduled actions from calling Shopify, so Gadget's code doesn't
+  need editing or deploying (port each `scheduler` trigger to a cron in the worker). Recovery if shops already broke: remove the connection, then
   `npm run migrate -- <env> redo fresh-import` and `redo verify` (Gadget's DB holds the newest
   tokens), and verify again the next day. Rollback to Gadget afterwards means re-adding the
   connection; merchants re-auth when they open the app.

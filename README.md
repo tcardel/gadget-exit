@@ -99,9 +99,9 @@ the background, even with no traffic and no scheduled actions, and every refresh
 the worker imported (a day later almost every shop fails with `401`). So right after the new TOML
 is deployed and before the fresh import, go to the Gadget editor, switch to that environment, and
 open Settings → Plugins → Shopify → your app → **Remove app**. That only removes Gadget's
-connection; merchants keep the app. The tool asks you to confirm this. Also port any Gadget
-scheduled actions to crons (and remove them from Gadget, then **Deploy**: editor edits only change
-the development env).
+connection; merchants keep the app. The tool asks you to confirm this. Removing the connection also stops
+Gadget's scheduled actions from calling Shopify, so you don't have to edit or deploy Gadget
+itself; just make sure each scheduled action has been ported to a cron in the worker.
 
 **After cutover:** leave the Gadget env untouched for 2 weeks so you can roll back.
 
